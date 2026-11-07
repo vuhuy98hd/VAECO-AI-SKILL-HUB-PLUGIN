@@ -52,4 +52,13 @@ python "%USERPROFILE%\.gemini\config\plugins\vaeco-ai-skill-plugin\skills\viet-c
 ## ⚠️ Quy Định Mở Rộng & Thêm Kỹ Năng Mới (Skills)
 
 > [!IMPORTANT]
-> **Nguyên tắc phê duyệt trước:** Trợ lý AI và các thành viên **BẮT BUỘC phải hỏi ý kiến người dùng và nhận được sự đồng ý/xác nhận trước khi thêm bất kỳ kỹ năng (skill) mới nào** vào plugin.
+> **Nguyên tắc phê duyệt trước:** Trợ lý AI và các thành viên **BẮT BUỘC phải hỏi ý kiến người dùng và chỉ định rõ plugin đích (vaeco-citpd-plugin hay vaeco-ai-skill-plugin) trước khi thêm bất kỳ kỹ năng (skill) mới nào**.
+
+---
+
+## 🔄 Cài Đặt & Đồng Bộ Từ GitHub
+
+```bash
+git clone https://github.com/vuhuy98hd/VAECO-AI-SKILL-HUB-PLUGIN.git "%USERPROFILE%\.gemini\config\plugins\vaeco-ai-skill-plugin"
+```
+
