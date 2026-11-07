@@ -1,0 +1,11 @@
+{
+  "name": "vaeco-ai-skill-plugin",
+  "displayName": "VAECO AI & Digital Transformation",
+  "version": "1.0.0",
+  "description": "Bộ kỹ năng hỗ trợ Tổ Chuyển đổi số & Nhóm AI VAECO: viết code SQL AMOS chuẩn xác từ Live Log và Frontend, trích xuất cơ sở dữ liệu lớn, hỗ trợ các giải pháp AI và tự động hóa toàn công ty.",
+  "suggestedPrompts": [
+    "Viết code SQL trích xuất dữ liệu AMOS từ live log console và báo cáo frontend",
+    "Tra cứu cấu trúc bảng và khóa liên kết trong cơ sở dữ liệu AMOS",
+    "Viết câu lệnh SQL lấy danh sách Work Order và Task Card theo yêu cầu nghiệp vụ"
+  ]
+}
