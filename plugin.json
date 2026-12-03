@@ -1,11 +1,12 @@
 {
   "name": "vaeco-ai-skill-plugin",
   "displayName": "VAECO AI & Digital Transformation",
-  "version": "1.0.0",
-  "description": "Bộ kỹ năng hỗ trợ Tổ Chuyển đổi số & Nhóm AI VAECO: viết code SQL AMOS chuẩn xác từ Live Log và Frontend, trích xuất cơ sở dữ liệu lớn, hỗ trợ các giải pháp AI và tự động hóa toàn công ty.",
+  "version": "1.2.0",
+  "description": "Bộ kỹ năng hỗ trợ Tổ Chuyển đổi số & Nhóm AI VAECO: tự động hóa số hóa nghiệp vụ thành Skills (Auto Skill Factory), dịch ngược và phân tích kiến trúc dữ liệu AMOS từ Live Log Console APN 8 tích hợp Archify ERD & Schema DB 2.781 bảng (amos-sql-analyzer), tìm kiếm và cài đặt agent skills từ hệ sinh thái mở skills.sh (find-skills).",
   "suggestedPrompts": [
-    "Viết code SQL trích xuất dữ liệu AMOS từ live log console và báo cáo frontend",
+    "Số hóa nghiệp vụ từ file Excel thô và file báo cáo kết quả thành Skill mới",
+    "Phân tích file trace log APN 8 để tìm bảng gốc, sơ đồ ERD và đường liên kết dữ liệu AMOS",
     "Tra cứu cấu trúc bảng và khóa liên kết trong cơ sở dữ liệu AMOS",
-    "Viết câu lệnh SQL lấy danh sách Work Order và Task Card theo yêu cầu nghiệp vụ"
+    "Giải mã quan hệ dữ liệu và các bẫy SQL (1:N, Epoch 1971, status <> 9) từ log AMOS"
   ]
 }

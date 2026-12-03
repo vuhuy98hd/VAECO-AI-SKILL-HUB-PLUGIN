@@ -10,13 +10,13 @@ Quy tắc này áp dụng cho toàn bộ các tác vụ phát triển công cụ
 
 ---
 
-## 2. Quy Chuẩn Viết Code SQL AMOS (PostgreSQL)
-- **Chuẩn hóa 01 câu SQL duy nhất**: Hợp nhất các truy vấn rời rạc (N+1 queries / batch queries) ghi nhận từ Live Log Console và Frontend thành 01 câu lệnh duy nhất, tối ưu chỉ mục (Index) và hiệu năng thực thi.
+## 2. Quy Chuẩn Phân Tích Trace Log & Kiến Trúc SQL AMOS (PostgreSQL)
+- **Phân tích động qua `amos-sql-analyzer`**: Dịch ngược trace log APN 8 (`.xlsx`, `.xls`, `.csv`) để xác định Bảng gốc (Anchor Table), chuỗi Join Lineage và các quy tắc dữ liệu, tránh nhân dòng (1:N Cartesian product) bằng pre-aggregation (`STRING_AGG`, `COUNT`).
 - **Quy chuẩn thời gian & kiểu dữ liệu AMOS**:
-  - Chuyển đổi chuẩn ngày tháng integer: AMOS neo mốc `1971-12-31`. Phải dùng công thức `DATE '1971-12-31' + <cột_ngay>` để hiển thị đúng ngày thực tế.
-  - Xử lý thời gian integer/decimal: Chuyển đổi phút/giờ sang định dạng chuẩn `HH24:MI` khi người dùng yêu cầu.
+  - Chuyển đổi chuẩn ngày tháng integer (`DATE` / `DATE_INT`): AMOS neo mốc `1971-12-31`. Dùng công thức `DATE '1971-12-31' + <cột_ngay>` để hiển thị đúng ngày thực tế.
+  - Xử lý thời gian integer/decimal (`TIME` / `TIMI`): Chuyển đổi phút/ms sang định dạng chuẩn `HH24:MI`.
 - **Quy tắc Soft-Delete**: Luôn kiểm tra và lọc bỏ các bản ghi đã xóa mềm trong AMOS bằng điều kiện `status <> 9` hoặc điều kiện tương đương theo từng bảng.
-- **Đối chiếu Schema**: Luôn tra cứu chính xác tên bảng, tên cột và khóa liên kết `[P]` (Primary Key), `[I]` (Foreign Key) qua công cụ `schema_search.py` và cẩm nang `vaeco_data_structure_manual.md`.
+- **Đối chiếu Schema**: Tra cứu chính xác tên bảng, tên cột và khóa liên kết `[P]` (Primary Key), `[I]` (Foreign Key) qua `amos_schema.db` / công cụ `schema_search.py` và cẩm nang `vaeco_data_structure_manual.md`.
 
 ---
 

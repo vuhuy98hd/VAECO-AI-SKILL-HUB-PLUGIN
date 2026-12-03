@@ -1,0 +1,612 @@
+{
+  "system": "AMOS MRO & Airline Operations",
+  "version": "2.0.0",
+  "base_epoch_date": "1971-12-31",
+  "soft_delete_default_condition": "status <> 9",
+  "tables": {
+    "wo_header": {
+      "role": "core_fact",
+      "primary_key": "event_perfno_i",
+      "description": "Bảng trung tâm Workorder / Defect trong AMOS",
+      "soft_delete_col": "status",
+      "date_cols": [
+        "orderdate",
+        "closedate",
+        "performdate",
+        "transferdate"
+      ],
+      "foreign_keys": [
+        {
+          "column": "aircraftno_i",
+          "ref_table": "aircraft",
+          "ref_column": "aircraftno_i",
+          "cardinality": "N:1"
+        },
+        {
+          "column": "event_perfno_i",
+          "ref_table": "wo_header_crx",
+          "ref_column": "event_perfno_i",
+          "cardinality": "1:0..1"
+        },
+        {
+          "column": "event_perfno_i",
+          "ref_table": "wo_header_4",
+          "ref_column": "event_perfno_i",
+          "cardinality": "1:0..1"
+        },
+        {
+          "column": "event_perfno_i",
+          "ref_table": "wo_header_more",
+          "ref_column": "event_perfno_i",
+          "cardinality": "1:0..1"
+        },
+        {
+          "column": "event_perfno_i",
+          "ref_table": "workstep_link",
+          "ref_column": "event_perfno_i",
+          "cardinality": "1:N",
+          "pre_aggregate": true
+        },
+        {
+          "column": "event_perfno_i",
+          "ref_table": "wo_text_action",
+          "ref_column": "event_perfno_i",
+          "cardinality": "1:N",
+          "pre_aggregate": true
+        },
+        {
+          "column": "event_perfno_i",
+          "ref_table": "forecast",
+          "ref_column": "event_perfno_i",
+          "cardinality": "1:0..1"
+        },
+        {
+          "column": "event_perfno_i",
+          "ref_table": "wo_transfer",
+          "ref_column": "event_perfno_i",
+          "cardinality": "1:N",
+          "pre_aggregate": true
+        },
+        {
+          "column": "event_perfno_i",
+          "ref_table": "wp_assignment",
+          "ref_column": "event_perfno_i",
+          "cardinality": "1:0..1"
+        },
+        {
+          "column": "event_perfno_i",
+          "ref_table": "time_captured",
+          "ref_column": "primkey",
+          "cardinality": "1:N",
+          "pre_aggregate": true
+        }
+      ]
+    },
+    "wo_header_crx": {
+      "role": "extension",
+      "primary_key": "event_perfno_i",
+      "description": "Phần mở rộng đặc thù của WO (AOG Risk, ATA Chapter, Transit/Daily Check)",
+      "foreign_keys": [
+        {
+          "column": "event_perfno_i",
+          "ref_table": "wo_header",
+          "ref_column": "event_perfno_i",
+          "cardinality": "1:1"
+        }
+      ]
+    },
+    "wo_header_4": {
+      "role": "extension",
+      "primary_key": "event_perfno_i",
+      "description": "Phần mở rộng MEL Detail, MEL SLA, Chi phí Cost Center",
+      "foreign_keys": [
+        {
+          "column": "event_perfno_i",
+          "ref_table": "wo_header",
+          "ref_column": "event_perfno_i",
+          "cardinality": "1:1"
+        }
+      ]
+    },
+    "wo_header_more": {
+      "role": "extension",
+      "primary_key": "event_perfno_i",
+      "description": "Phần mở rộng MEL Chapter, Phân loại WO Class, TAL, Ăn mòn/Hư hỏng kết cấu",
+      "foreign_keys": [
+        {
+          "column": "event_perfno_i",
+          "ref_table": "wo_header",
+          "ref_column": "event_perfno_i",
+          "cardinality": "1:1"
+        }
+      ]
+    },
+    "workstep_link": {
+      "role": "bridge",
+      "primary_key": "workstep_linkno_i",
+      "description": "Bảng cầu nối liên kết công đoạn (Workstep) và mô tả lỗi (Description)",
+      "soft_delete_col": "status",
+      "foreign_keys": [
+        {
+          "column": "event_perfno_i",
+          "ref_table": "wo_header",
+          "ref_column": "event_perfno_i",
+          "cardinality": "N:1"
+        },
+        {
+          "column": "descno_i",
+          "ref_table": "wo_text_description",
+          "ref_column": "descno_i",
+          "cardinality": "N:1"
+        }
+      ]
+    },
+    "wo_text_description": {
+      "role": "dimension",
+      "primary_key": "descno_i",
+      "description": "Nội dung văn bản mô tả hiện tượng hỏng hóc của WO",
+      "foreign_keys": [
+        {
+          "column": "descno_i",
+          "ref_table": "workstep_link",
+          "ref_column": "descno_i",
+          "cardinality": "1:N"
+        }
+      ]
+    },
+    "wo_text_action": {
+      "role": "dimension",
+      "primary_key": "actionno_i",
+      "description": "Nội dung văn bản hành động xử lý / khắc phục hỏng hóc",
+      "soft_delete_col": "status",
+      "date_cols": [
+        "action_date"
+      ],
+      "time_cols": [
+        "action_time"
+      ],
+      "foreign_keys": [
+        {
+          "column": "event_perfno_i",
+          "ref_table": "wo_header",
+          "ref_column": "event_perfno_i",
+          "cardinality": "N:1"
+        }
+      ]
+    },
+    "forecast": {
+      "role": "dimension",
+      "primary_key": "event_perfno_i",
+      "description": "Dự báo hạn chót (Due date / Due limits) của WO/MEL",
+      "date_cols": [
+        "expected_date"
+      ],
+      "time_cols": [
+        "expected_time"
+      ],
+      "foreign_keys": [
+        {
+          "column": "event_perfno_i",
+          "ref_table": "wo_header",
+          "ref_column": "event_perfno_i",
+          "cardinality": "1:1"
+        }
+      ]
+    },
+    "forecast_dimension": {
+      "role": "dimension",
+      "primary_key": [
+        "event_perfno_i",
+        "dimension"
+      ],
+      "description": "Chi tiết ngưỡng dự báo theo thứ nguyên (Days, Hours, Cycles)",
+      "foreign_keys": [
+        {
+          "column": "event_perfno_i",
+          "ref_table": "forecast",
+          "ref_column": "event_perfno_i",
+          "cardinality": "N:1"
+        }
+      ]
+    },
+    "wo_transfer": {
+      "role": "extension",
+      "primary_key": "event_transferno_i",
+      "description": "Lịch sử gia hạn / trì hoãn (MEL / ADD Extension)",
+      "soft_delete_col": "status",
+      "date_cols": [
+        "transfer_date"
+      ],
+      "foreign_keys": [
+        {
+          "column": "event_perfno_i",
+          "ref_table": "wo_header",
+          "ref_column": "event_perfno_i",
+          "cardinality": "N:1"
+        }
+      ]
+    },
+    "wp_assignment": {
+      "role": "bridge",
+      "primary_key": "event_perfno_i",
+      "description": "Gán Workorder vào Workpack đang hiệu lực (Current active WP assignment)",
+      "soft_delete_col": "status",
+      "foreign_keys": [
+        {
+          "column": "event_perfno_i",
+          "ref_table": "wo_header",
+          "ref_column": "event_perfno_i",
+          "cardinality": "1:1"
+        },
+        {
+          "column": "wpno_i",
+          "ref_table": "wp_header",
+          "ref_column": "wpno_i",
+          "cardinality": "N:1"
+        }
+      ]
+    },
+    "wp_content": {
+      "role": "bridge",
+      "primary_key": [
+        "wpno_i",
+        "event_perfno_i"
+      ],
+      "description": "Lịch sử phân bổ WO vào Workpack (bao gồm cả các bản ghi đã hủy/deassigned)",
+      "foreign_keys": [
+        {
+          "column": "event_perfno_i",
+          "ref_table": "wo_header",
+          "ref_column": "event_perfno_i",
+          "cardinality": "N:1"
+        },
+        {
+          "column": "wpno_i",
+          "ref_table": "wp_header",
+          "ref_column": "wpno_i",
+          "cardinality": "N:1"
+        }
+      ]
+    },
+    "wp_header": {
+      "role": "dimension",
+      "primary_key": "wpno_i",
+      "description": "Thông tin đầu mục gói công việc Workpack",
+      "soft_delete_col": "status",
+      "date_cols": [
+        "start_date",
+        "end_date",
+        "actual_start_date",
+        "actual_end_date"
+      ],
+      "foreign_keys": [
+        {
+          "column": "aircraftno_i",
+          "ref_table": "aircraft",
+          "ref_column": "aircraftno_i",
+          "cardinality": "N:1"
+        }
+      ]
+    },
+    "time_captured": {
+      "role": "dimension",
+      "primary_key": "bookingno_i",
+      "description": "Ghi nhận giờ công lao động kỹ sư (Manhours Booking)",
+      "soft_delete_col": "status",
+      "date_cols": [
+        "bookingdate"
+      ],
+      "foreign_keys": [
+        {
+          "column": "primkey",
+          "ref_table": "wo_header",
+          "ref_column": "event_perfno_i",
+          "cardinality": "N:1"
+        }
+      ]
+    },
+    "part_request_2": {
+      "role": "bridge",
+      "primary_key": "requestno_i",
+      "description": "Yêu cầu cấp phát phụ tùng/vật tư cho công việc bảo dưỡng",
+      "soft_delete_col": "status",
+      "date_cols": [
+        "requestdate",
+        "requireddate"
+      ],
+      "foreign_keys": [
+        {
+          "column": "event_key",
+          "ref_table": "workstep_link",
+          "ref_column": "workstep_linkno_i",
+          "cardinality": "N:1"
+        },
+        {
+          "column": "partno_i",
+          "ref_table": "part",
+          "ref_column": "partno_i",
+          "cardinality": "N:1"
+        }
+      ]
+    },
+    "part": {
+      "role": "dimension",
+      "primary_key": "partno_i",
+      "description": "Danh mục Master Part / Phụ tùng vật tư",
+      "soft_delete_col": "status",
+      "foreign_keys": []
+    },
+    "part_location": {
+      "role": "core_fact",
+      "primary_key": "part_locationno_i",
+      "description": "Số lượng tồn kho chi tiết theo kho và vị trí ô kệ (Bin/Location)",
+      "soft_delete_col": "status",
+      "date_cols": [
+        "expiredate",
+        "grndate"
+      ],
+      "foreign_keys": [
+        {
+          "column": "partno_i",
+          "ref_table": "part",
+          "ref_column": "partno_i",
+          "cardinality": "N:1"
+        },
+        {
+          "column": "storeno_i",
+          "ref_table": "store",
+          "ref_column": "storeno_i",
+          "cardinality": "N:1"
+        }
+      ]
+    },
+    "store": {
+      "role": "dimension",
+      "primary_key": "storeno_i",
+      "description": "Danh mục kho hàng vật tư (Main Store, Line Store, Cabin Store...)",
+      "soft_delete_col": "status",
+      "foreign_keys": []
+    },
+    "stock_movement": {
+      "role": "core_fact",
+      "primary_key": "movementno_i",
+      "description": "Lịch sử giao dịch nhập - xuất - điều chuyển kho (Inventory Movement Transactions)",
+      "soft_delete_col": "status",
+      "date_cols": [
+        "movementdate"
+      ],
+      "time_cols": [
+        "movementtime"
+      ],
+      "foreign_keys": [
+        {
+          "column": "partno_i",
+          "ref_table": "part",
+          "ref_column": "partno_i",
+          "cardinality": "N:1"
+        },
+        {
+          "column": "storeno_i",
+          "ref_table": "store",
+          "ref_column": "storeno_i",
+          "cardinality": "N:1"
+        }
+      ]
+    },
+    "pickslip": {
+      "role": "bridge",
+      "primary_key": "pickslipno_i",
+      "description": "Phiếu soạn hàng / cấp phát vật tư từ kho (Pickslip Header)",
+      "soft_delete_col": "status",
+      "date_cols": [
+        "pickdate",
+        "duedate"
+      ],
+      "foreign_keys": [
+        {
+          "column": "storeno_i",
+          "ref_table": "store",
+          "ref_column": "storeno_i",
+          "cardinality": "N:1"
+        }
+      ]
+    },
+    "component": {
+      "role": "core_fact",
+      "primary_key": "componentno_i",
+      "description": "Quản lý cá thể khí tài có số sê-ri (Rotable / Serialized Component)",
+      "soft_delete_col": "status",
+      "date_cols": [
+        "mfgdate",
+        "receiveddate",
+        "installdate"
+      ],
+      "foreign_keys": [
+        {
+          "column": "partno_i",
+          "ref_table": "part",
+          "ref_column": "partno_i",
+          "cardinality": "N:1"
+        },
+        {
+          "column": "aircraftno_i",
+          "ref_table": "aircraft",
+          "ref_column": "aircraftno_i",
+          "cardinality": "N:1"
+        }
+      ]
+    },
+    "component_install": {
+      "role": "bridge",
+      "primary_key": "installno_i",
+      "description": "Lịch sử lắp đặt và tháo dỡ khí tài trên tàu bay (Install/Removal History)",
+      "soft_delete_col": "status",
+      "date_cols": [
+        "installdate",
+        "removaldate"
+      ],
+      "foreign_keys": [
+        {
+          "column": "componentno_i",
+          "ref_table": "component",
+          "ref_column": "componentno_i",
+          "cardinality": "N:1"
+        },
+        {
+          "column": "aircraftno_i",
+          "ref_table": "aircraft",
+          "ref_column": "aircraftno_i",
+          "cardinality": "N:1"
+        },
+        {
+          "column": "positionno_i",
+          "ref_table": "position",
+          "ref_column": "positionno_i",
+          "cardinality": "N:1"
+        }
+      ]
+    },
+    "position": {
+      "role": "dimension",
+      "primary_key": "positionno_i",
+      "description": "Vị trí lắp đặt chuẩn kỹ thuật trên tàu bay (Pos 1, Pos 2, Left/Right)",
+      "foreign_keys": []
+    },
+    "po_header": {
+      "role": "core_fact",
+      "primary_key": "orderheader_i",
+      "description": "Đơn hàng mua sắm vật tư / sửa chữa khí tài (Purchase Order Header)",
+      "soft_delete_col": "status",
+      "date_cols": [
+        "orderdate",
+        "requireddate",
+        "deliverydate",
+        "closedate"
+      ],
+      "foreign_keys": [
+        {
+          "column": "vendorno_i",
+          "ref_table": "vendor",
+          "ref_column": "vendorno_i",
+          "cardinality": "N:1"
+        }
+      ]
+    },
+    "po_detail": {
+      "role": "dimension",
+      "primary_key": "orderdetail_i",
+      "description": "Chi tiết từng dòng hạng mục vật tư trong đơn hàng (PO Detail Lines)",
+      "soft_delete_col": "status",
+      "date_cols": [
+        "requireddate",
+        "promiseddate"
+      ],
+      "foreign_keys": [
+        {
+          "column": "orderheader_i",
+          "ref_table": "po_header",
+          "ref_column": "orderheader_i",
+          "cardinality": "N:1"
+        },
+        {
+          "column": "partno_i",
+          "ref_table": "part",
+          "ref_column": "partno_i",
+          "cardinality": "N:1"
+        }
+      ]
+    },
+    "vendor": {
+      "role": "dimension",
+      "primary_key": "vendorno_i",
+      "description": "Danh mục nhà cung cấp / đối tác sửa chữa (Vendor Master)",
+      "soft_delete_col": "status",
+      "foreign_keys": []
+    },
+    "requirement": {
+      "role": "core_fact",
+      "primary_key": "requirementno_i",
+      "description": "Nhu cầu mua sắm vật tư (Purchase Requisition / Requirement Header)",
+      "soft_delete_col": "status",
+      "date_cols": [
+        "reqdate",
+        "requireddate"
+      ],
+      "foreign_keys": []
+    },
+    "fl2_leg": {
+      "role": "core_fact",
+      "primary_key": "flight_legno_i",
+      "description": "Chặng bay thực tế / Nhật trình kỹ thuật (Flight Leg / Sector Log)",
+      "soft_delete_col": "status",
+      "date_cols": [
+        "flightdate",
+        "depdate",
+        "arrdate"
+      ],
+      "time_cols": [
+        "deptime",
+        "arrtime",
+        "blockoff",
+        "blockon"
+      ],
+      "foreign_keys": [
+        {
+          "column": "aircraftno_i",
+          "ref_table": "aircraft",
+          "ref_column": "aircraftno_i",
+          "cardinality": "N:1"
+        }
+      ]
+    },
+    "fl2_action": {
+      "role": "dimension",
+      "primary_key": "actionno_i",
+      "description": "Ghi nhận sự cố kỹ thuật và khắc phục trong chuyến bay (TechLog Item / Action)",
+      "soft_delete_col": "status",
+      "date_cols": [
+        "action_date"
+      ],
+      "foreign_keys": [
+        {
+          "column": "flight_legno_i",
+          "ref_table": "fl2_leg",
+          "ref_column": "flight_legno_i",
+          "cardinality": "N:1"
+        }
+      ]
+    },
+    "aircraft": {
+      "role": "dimension",
+      "primary_key": "aircraftno_i",
+      "description": "Hồ sơ tàu bay (Aircraft Registry, Model, MSN, Airline)",
+      "soft_delete_col": "status",
+      "foreign_keys": []
+    },
+    "mp_header": {
+      "role": "dimension",
+      "primary_key": "mpno_i",
+      "description": "Chương trình bảo dưỡng tàu bay (Maintenance Program Header)",
+      "soft_delete_col": "status",
+      "date_cols": [
+        "rev_date",
+        "effective_date"
+      ],
+      "foreign_keys": []
+    },
+    "mr_header": {
+      "role": "core_fact",
+      "primary_key": "reqno_i",
+      "description": "Yêu cầu bảo dưỡng định kỳ (Maintenance Requirement Task)",
+      "soft_delete_col": "status",
+      "foreign_keys": [
+        {
+          "column": "mpno_i",
+          "ref_table": "mp_header",
+          "ref_column": "mpno_i",
+          "cardinality": "N:1"
+        }
+      ]
+    }
+  }
+}

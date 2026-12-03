@@ -1,0 +1,61 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "AMOS SQL Analyzer (APN 8) - Skill Workflow",
+    "animation": "trace",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase",
+    "output": "resources/skill_workflow.html"
+  },
+  "lanes": [
+    { "id": "input", "label": "1. User Input & Trigger" },
+    { "id": "analyzer", "label": "2. Python Analyzer Engine" },
+    { "id": "archify", "label": "3. Archify ERD Compiler" },
+    { "id": "delivery", "label": "4. Master Deliverable" }
+  ],
+  "phases": [
+    { "id": "ingest", "label": "Phase 1: Trace Intake", "fromCol": 0, "toCol": 1 },
+    { "id": "analysis", "label": "Phase 2: Reverse Engineering", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "synthesis", "label": "Phase 3: Visual & Report Synthesis", "fromCol": 4, "toCol": 5, "variant": "dashed" }
+  ],
+  "groups": [
+    { "id": "core_engine", "label": "Dynamic Log & Schema Intelligence", "lane": "analyzer", "fromCol": 1, "toCol": 3, "variant": "emphasis" }
+  ],
+  "mainPath": ["input_file", "parse_chrono", "detect_anchor", "lineage_gotchas", "archify_erd", "master_report"],
+  "nodes": [
+    { "id": "input_file", "lane": "input", "col": 0, "type": "frontend", "label": "APN 8 Trace Log", "sublabel": "Raw .xlsx / .xls / .csv", "tag": "Input", "width": 140 },
+    { "id": "parse_chrono", "lane": "analyzer", "col": 1, "type": "backend", "label": "Chrono Parser", "sublabel": "Sort by StartTime & clean", "width": 140 },
+    { "id": "detect_anchor", "lane": "analyzer", "col": 2, "type": "database", "label": "Anchor Discovery", "sublabel": "Fact table from Step 1", "tag": "Root Table", "width": 140 },
+    { "id": "lineage_gotchas", "lane": "analyzer", "col": 3, "type": "backend", "label": "Lineage & Gotchas", "sublabel": "Join path & 3 SQL traps", "tag": "Schema Logic", "width": 140 },
+    { "id": "archify_erd", "lane": "archify", "col": 4, "type": "frontend", "label": "Archify ERD Engine", "sublabel": "Compile interactive ERD", "width": 140 },
+    { "id": "master_report", "lane": "delivery", "col": 5, "type": "frontend", "label": "Concise HTML Report", "sublabel": "1/ Architecture + 2/ Logic", "tag": "Single Deliverable", "width": 140 }
+  ],
+  "edges": [
+    { "id": "e1", "from": "input_file", "to": "parse_chrono", "label": "Feed log", "variant": "emphasis" },
+    { "id": "e2", "from": "parse_chrono", "to": "detect_anchor", "label": "Chronological queries", "variant": "default" },
+    { "id": "e3", "from": "detect_anchor", "to": "lineage_gotchas", "label": "Table dependencies", "variant": "emphasis" },
+    { "id": "e4", "from": "lineage_gotchas", "to": "archify_erd", "label": "Generate .erd.json", "variant": "emphasis" },
+    { "id": "e5", "from": "archify_erd", "to": "master_report", "label": "Embed interactive ERD", "variant": "emphasis" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Reverse Engineering Principles",
+      "items": [
+        "Dynamic discovery: Zero hardcoded module rules",
+        "Chronological anchor table identification",
+        "Deterministic table join lineage from SQL statements"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "3 Critical AMOS SQL Gotchas",
+      "items": [
+        "1:N Pre-aggregation prevents row multiplication",
+        "Epoch 1971: DATE '1971-12-31' + integer_date",
+        "Soft-delete: Always filter status <> 9"
+      ]
+    }
+  ]
+}

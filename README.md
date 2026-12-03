@@ -6,30 +6,45 @@ Plugin tích hợp các kỹ năng tự động hóa, trí tuệ nhân tạo (AI
 
 ## 📦 Danh Sách Kỹ Năng Tích Hợp
 
-### 1. `viet-code-sql-amos`
+### 1. `auto-skill-factory` (Master Meta-Skill)
 - **Chức năng:**
-  - Đóng vai trò **Trợ lý Chuyên gia Cơ sở dữ liệu AMOS** cho kỹ sư và thành viên Tổ CĐS/Nhóm AI VAECO.
-  - Phân tích yêu cầu nghiệp vụ, đối chiếu dữ liệu Frontend (ảnh chụp lưới AMOS hoặc file Excel xuất từ AMOS như `Workorder Text Overview...xlsx`) và Live Log Console (ghi log APN 8) để **reverse-engineer (dịch ngược)** thành **01 câu lệnh SQL duy nhất (PostgreSQL)** chuẩn xác 100%.
-  - Tích hợp sẵn 2 bộ tài liệu nền tảng bất biến:
-    1. *Cẩm nang Kiến trúc Dữ liệu AMOS VAECO* (`vaeco_data_structure_manual.md`): bao phủ 33 phân hệ nghiệp vụ.
-    2. *Từ điển Dữ liệu AMOS toàn diện* (`amos_schema.db` từ Swiss AviationSoftware): hơn 2.780 bảng, hàng chục nghìn trường dữ liệu, chuẩn khóa `[P]` (Primary Key) và `[I]` (Index/Foreign Key).
-  - Tự động áp dụng chuẩn lưu trữ đặc thù AMOS: chuyển đổi ngày tháng integer (neo `1971-12-31`), giờ phút integer/decimal, loại trừ bản ghi xóa mềm `status <> 9`, join chuẩn xác.
-- **Thư mục:** `skills/viet-code-sql-amos/`
+  - **Nhà máy tự động hóa số hóa quy trình (Autonomous Skill Factory)** dành cho Tổ Chuyển đổi số & Nhóm AI.
+  - Tự động chuyển đổi các nghiệp vụ thủ công (xử lý file Excel, báo cáo chuyên môn, tổng hợp số liệu hỏng hóc) thành một **Agent Skill độc lập, chuẩn hóa 100%**.
+  - Quy trình 4 Trạm khép kín:
+    1. *Trạm 1:* Tiếp nhận Cặp đối chứng (File Thô + File Kết Quả + Voice Note/Mô tả).
+    2. *Trạm 2:* AI BA tự động dịch ngược logic, lập Data Mapping Matrix, phân loại Bước Cứng (Strict) vs Bước Mềm (Flexible) và tái sử dụng skills cũ.
+    3. *Trạm 3:* AI Dev & QA tự động viết script CLI, khóa chặt Template gốc bảo toàn 100% công thức `SUM`, và chạy đối soát Cell-by-cell Diff Check đến khi 0% sai lệch.
+    4. *Trạm 4:* AI Skill Ops tự động đóng gói `SKILL.md` (kèm mục Common Mistakes) và sinh file `.bat` 1-click bàn giao.
+- **Thư mục:** `skills/auto-skill-factory/`
+
+### 2. `amos-sql-analyzer`
+- **Chức năng:**
+  - Tự động hóa dịch ngược tệp trace log SQL xuất từ **AMOS APN 8** (`.xlsx`, `.xls`, `.csv`) để phát hiện **Bảng gốc (Anchor Fact)**, **Chuỗi mắt xích liên kết (Join Lineage)** và **3 bẫy SQL sống còn** (Cartesian 1:N, Epoch 1971-12-31, Soft-delete `status <> 9`).
+  - Xuất **01 tệp HTML báo cáo duy nhất** tích hợp sơ đồ tương tác **Archify ERD** (được nhúng sẵn runtime trong skill) cùng ảnh PNG và Metadata JSON.
+  - Tích hợp sẵn 2 bộ tri thức nền tảng AMOS VAECO:
+    1. *Từ điển Dữ liệu AMOS toàn diện* (`amos_schema.db` biên dịch chuẩn từ Swiss AviationSoftware): **2.781 bảng, 34.172 cột**, chuẩn khóa `[P]` (Primary Key) và `[I]` (Index/Foreign Key), kiểu `DATE_INT`/`TIME`/`TIMI`.
+    2. *Cẩm nang Kiến trúc Dữ liệu AMOS VAECO* (`vaeco_data_structure_manual.md`): bao phủ 33 phân hệ nghiệp vụ.
+- **Thư mục:** `skills/amos-sql-analyzer/`
+
+### 3. `find-skills`
+- **Chức năng:**
+  - Hỗ trợ tìm kiếm, đánh giá và cài đặt các agent skills từ hệ sinh thái mở `skills.sh` (`vercel-labs/skills`) thông qua công cụ dòng lệnh `npx skills` (`find`, `add`, `update`, `init`).
+- **Thư mục:** `skills/find-skills/`
 
 ---
 
 ## 💡 Mẫu Câu Lệnh Dán Nhanh Vào Antigravity
 
 ```text
-Tôi có file log APN 8 và file Excel Workorder xuất từ AMOS trong thư mục [ĐƯỜNG_DẪN]. Hãy viết 1 câu lệnh SQL PostgreSQL trích xuất chuẩn xác dữ liệu này.
+Tôi có file thô [FILE_THO.xlsx] và file kết quả báo cáo [FILE_OUTPUT.xlsx] trong thư mục [DUONG_DAN]. Hãy dùng skill auto-skill-factory để tự động phân tích và số hóa thành 1 Skill mới cho Tổ [TEN_TO].
+```
+
+```text
+Tôi có file log APN 8 [TEN_FILE_LOG.xlsx] trong thư mục [DUONG_DAN]. Hãy dùng skill amos-sql-analyzer để phân tích kiến trúc bảng gốc, đường nối dữ liệu và xuất sơ đồ Archify ERD.
 ```
 
 ```text
 Tra cứu cấu trúc bảng và khóa liên kết trong AMOS cho các bảng liên quan đến Work Package và Task Card.
-```
-
-```text
-Viết câu lệnh SQL lấy toàn bộ Work Order đang mở của các tàu A321 kèm mô tả Text Header và thông tin Sign-off.
 ```
 
 ---
@@ -38,13 +53,13 @@ Viết câu lệnh SQL lấy toàn bộ Work Order đang mở của các tàu A3
 
 ```powershell
 # Tra cứu bảng theo từ khóa:
-python "%USERPROFILE%\.gemini\config\plugins\vaeco-ai-skill-plugin\skills\viet-code-sql-amos\scripts\schema_search.py" -s "workorder"
+python "%USERPROFILE%\.gemini\config\plugins\vaeco-ai-skill-plugin\skills\amos-sql-analyzer\scripts\schema_search.py" -s "workorder"
 
 # Tra cứu chi tiết một bảng cụ thể:
-python "%USERPROFILE%\.gemini\config\plugins\vaeco-ai-skill-plugin\skills\viet-code-sql-amos\scripts\schema_search.py" -t wo_header
+python "%USERPROFILE%\.gemini\config\plugins\vaeco-ai-skill-plugin\skills\amos-sql-analyzer\scripts\schema_search.py" -t wo_header
 
 # Chỉ xem các khóa chính [P] và khóa ngoại [I]:
-python "%USERPROFILE%\.gemini\config\plugins\vaeco-ai-skill-plugin\skills\viet-code-sql-amos\scripts\schema_search.py" -t wo_header -k
+python "%USERPROFILE%\.gemini\config\plugins\vaeco-ai-skill-plugin\skills\amos-sql-analyzer\scripts\schema_search.py" -t wo_header -k
 ```
 
 ---
