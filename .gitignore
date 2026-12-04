@@ -3,3 +3,8 @@ __pycache__/
 output/
 .DS_Store
 Thumbs.db
+.env
+.vaeco_session.json
+sent_messages.json
+contacts.json
+style_profile.md

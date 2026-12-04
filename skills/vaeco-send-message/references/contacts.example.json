@@ -1,0 +1,17 @@
+{
+  "meta": {
+    "last_synced": null,
+    "source": "https://portal.vaeco.com.vn/portal/userlist.asp",
+    "total_people": 0,
+    "total_groups": 0
+  },
+  "custom_groups": {
+    "ban_giam_doc_mau": {
+      "description": "Ví dụ nhóm tùy chỉnh (chạy sync-contacts để đồng bộ danh bạ từ Portal về contacts.json)",
+      "aliases": ["ban giam doc", "bgd"],
+      "members": []
+    }
+  },
+  "groups": [],
+  "people": []
+}
